@@ -17,22 +17,22 @@ type ArtCanvasProps = {
 };
 
 const DEFAULT_STYLE: ArtStyle = {
-  bgColor: "#000000",
+  bgColor: "#DBD6CD",
   lineColor: "gradient",
-  singleColor: "#00FF88",
+  singleColor: "#D73C3C",
   lineWidth: 2,
-  opacity: 0.6,
-  glow: true,
+  opacity: 0.7,
+  glow: false,
 };
 
 function hslColor(index: number, total: number): string {
   const hue = (index / total) * 360;
-  return `hsl(${hue}, 80%, 60%)`;
+  return `hsl(${hue}, 50%, 45%)`;
 }
 
 function randomColor(): string {
   const hue = Math.random() * 360;
-  return `hsl(${hue}, 70%, 60%)`;
+  return `hsl(${hue}, 45%, 45%)`;
 }
 
 export default function ArtCanvas({ walks }: ArtCanvasProps) {
@@ -58,13 +58,27 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
     const W = rect.width;
     const H = rect.height;
 
-    // 背景
     ctx.fillStyle = style.bgColor;
     ctx.fillRect(0, 0, W, H);
 
+    // 方眼紙テクスチャ
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.06)";
+    ctx.lineWidth = 0.5;
+    for (let x = 0; x < W; x += 20) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+    for (let y = 0; y < H; y += 20) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
     if (selectedWalks.length === 0) return;
 
-    // 全ポイントからバウンディングボックスを計算
     let minLat = Infinity, maxLat = -Infinity;
     let minLng = Infinity, maxLng = -Infinity;
 
@@ -80,7 +94,6 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
     const latRange = maxLat - minLat || 0.001;
     const lngRange = maxLng - minLng || 0.001;
 
-    // アスペクト比を保ちながらスケーリング
     const padding = 40;
     const availW = W - padding * 2;
     const availH = H - padding * 2;
@@ -90,16 +103,14 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
 
     function toCanvas(lat: number, lng: number): [number, number] {
       const x = offsetX + (lng - minLng) * scale;
-      const y = offsetY + (maxLat - lat) * scale; // Y軸反転
+      const y = offsetY + (maxLat - lat) * scale;
       return [x, y];
     }
 
-    // グロー効果
     if (style.glow) {
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = 6;
     }
 
-    // 各ルートを描画
     selectedWalks.forEach((walk, walkIndex) => {
       if (walk.points.length < 2) return;
 
@@ -142,14 +153,12 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
     draw();
   }, [draw]);
 
-  // ウィンドウリサイズ時に再描画
   useEffect(() => {
     const handleResize = () => draw();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [draw]);
 
-  // 選択されたIDが変わったときにwalksの変更を反映
   useEffect(() => {
     setSelectedIds(new Set(walks.map((w) => w.id)));
   }, [walks]);
@@ -191,14 +200,14 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
       </div>
 
       {/* コントロールパネル */}
-      <div className="bg-zinc-900 border-t border-zinc-800 p-4 space-y-4 max-h-[45vh] overflow-y-auto">
+      <div className="bg-white border-t border-[#c4bfb6] p-4 space-y-4 max-h-[45vh] overflow-y-auto">
         {/* ルート選択 */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-zinc-400 font-medium">ルート選択</p>
+            <p className="text-[10px] text-[#8a847a] font-bold tracking-wider uppercase">Select Routes</p>
             <div className="flex gap-2">
-              <button onClick={selectAll} className="text-xs text-[#00FF88] active:opacity-70">全選択</button>
-              <button onClick={selectNone} className="text-xs text-zinc-500 active:opacity-70">全解除</button>
+              <button onClick={selectAll} className="text-[10px] text-[#D73C3C] active:opacity-70 tracking-wider uppercase font-bold">All</button>
+              <button onClick={selectNone} className="text-[10px] text-[#8a847a] active:opacity-70 tracking-wider uppercase font-bold">None</button>
             </div>
           </div>
           <div className="flex flex-wrap gap-1">
@@ -206,10 +215,10 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
               <button
                 key={w.id}
                 onClick={() => toggleWalk(w.id)}
-                className={`text-xs px-2 py-1 rounded-md transition-colors ${
+                className={`text-xs px-2 py-1 rounded transition-colors ${
                   selectedIds.has(w.id)
-                    ? "bg-[#00FF88]/20 text-[#00FF88] border border-[#00FF88]/30"
-                    : "bg-zinc-800 text-zinc-500 border border-zinc-700"
+                    ? "bg-[#262626] text-white"
+                    : "bg-[#f5f2ed] text-[#8a847a] border border-[#c4bfb6]"
                 }`}
               >
                 {new Date(w.startedAt).toLocaleDateString("ja-JP", { month: "short", day: "numeric" })}
@@ -221,16 +230,15 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
 
         {/* スタイル設定 */}
         <div className="grid grid-cols-2 gap-3">
-          {/* 背景色 */}
           <div>
-            <p className="text-xs text-zinc-400 mb-1">背景色</p>
+            <p className="text-[10px] text-[#8a847a] mb-1 tracking-wider uppercase">Background</p>
             <div className="flex gap-1">
-              {["#000000", "#FFFFFF", "#1a1a2e"].map((c) => (
+              {["#DBD6CD", "#FFFFFF", "#262626"].map((c) => (
                 <button
                   key={c}
                   onClick={() => setStyle((s) => ({ ...s, bgColor: c }))}
-                  className={`w-8 h-8 rounded-md border-2 transition-colors ${
-                    style.bgColor === c ? "border-[#00FF88]" : "border-zinc-700"
+                  className={`w-8 h-8 rounded border-2 transition-colors ${
+                    style.bgColor === c ? "border-[#D73C3C]" : "border-[#c4bfb6]"
                   }`}
                   style={{ backgroundColor: c }}
                 />
@@ -238,23 +246,21 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
             </div>
           </div>
 
-          {/* 線の色 */}
           <div>
-            <p className="text-xs text-zinc-400 mb-1">線の色</p>
+            <p className="text-[10px] text-[#8a847a] mb-1 tracking-wider uppercase">Line Color</p>
             <select
               value={style.lineColor}
               onChange={(e) => setStyle((s) => ({ ...s, lineColor: e.target.value as ArtStyle["lineColor"] }))}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white text-xs rounded-md px-2 py-1.5 outline-none"
+              className="w-full bg-white border border-[#c4bfb6] text-[#262626] text-xs rounded px-2 py-1.5 outline-none focus:border-[#D73C3C]"
             >
-              <option value="gradient">日付グラデーション</option>
-              <option value="single">単色</option>
-              <option value="random">ランダム</option>
+              <option value="gradient">Gradient</option>
+              <option value="single">Single</option>
+              <option value="random">Random</option>
             </select>
           </div>
 
-          {/* 線の太さ */}
           <div>
-            <p className="text-xs text-zinc-400 mb-1">線の太さ: {style.lineWidth}px</p>
+            <p className="text-[10px] text-[#8a847a] mb-1 tracking-wider uppercase">Width: {style.lineWidth}px</p>
             <input
               type="range"
               min={1}
@@ -262,13 +268,12 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
               step={0.5}
               value={style.lineWidth}
               onChange={(e) => setStyle((s) => ({ ...s, lineWidth: Number(e.target.value) }))}
-              className="w-full accent-[#00FF88]"
+              className="w-full accent-[#D73C3C]"
             />
           </div>
 
-          {/* 透明度 */}
           <div>
-            <p className="text-xs text-zinc-400 mb-1">透明度: {style.opacity.toFixed(1)}</p>
+            <p className="text-[10px] text-[#8a847a] mb-1 tracking-wider uppercase">Opacity: {style.opacity.toFixed(1)}</p>
             <input
               type="range"
               min={0.1}
@@ -276,34 +281,17 @@ export default function ArtCanvas({ walks }: ArtCanvasProps) {
               step={0.1}
               value={style.opacity}
               onChange={(e) => setStyle((s) => ({ ...s, opacity: Number(e.target.value) }))}
-              className="w-full accent-[#00FF88]"
+              className="w-full accent-[#D73C3C]"
             />
           </div>
-        </div>
-
-        {/* グロー効果 */}
-        <div className="flex items-center justify-between">
-          <p className="text-xs text-zinc-400">グロー（発光）効果</p>
-          <button
-            onClick={() => setStyle((s) => ({ ...s, glow: !s.glow }))}
-            className={`w-10 h-6 rounded-full transition-colors ${
-              style.glow ? "bg-[#00FF88]" : "bg-zinc-700"
-            }`}
-          >
-            <span
-              className={`block w-4 h-4 rounded-full bg-white shadow transition-transform mx-1 ${
-                style.glow ? "translate-x-4" : ""
-              }`}
-            />
-          </button>
         </div>
 
         {/* 保存ボタン */}
         <button
           onClick={savePng}
-          className="w-full min-h-[48px] rounded-xl bg-[#00FF88] text-black text-sm font-bold active:scale-95 transition-transform"
+          className="w-full pill-btn bg-[#262626] text-white min-h-[48px]"
         >
-          PNG画像として保存
+          Save as PNG
         </button>
       </div>
     </div>

@@ -18,7 +18,6 @@ export default function ArtPage() {
         if (!listRes.ok) return;
         const summaries = await listRes.json();
 
-        // 全ルートのpointsを取得
         const fullWalks: Walk[] = [];
         for (const s of summaries) {
           const res = await fetch(`/api/walks/${s.id}`);
@@ -38,16 +37,24 @@ export default function ArtPage() {
   }, []);
 
   return (
-    <div className="h-dvh flex flex-col bg-[#0a0a0a]">
+    <div className="h-dvh flex flex-col bg-[#DBD6CD]">
       {/* ヘッダー */}
-      <header className="shrink-0 bg-[#0a0a0a]/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3">
+      <header className="shrink-0 bg-white/90 backdrop-blur-md border-b border-[#c4bfb6] px-4 py-3">
         <div className="flex items-center justify-between">
-          <Link href="/" className="text-zinc-400 text-sm active:opacity-70">
-            ← 戻る
+          <Link
+            href="/"
+            className="text-[#8a847a] text-xs font-medium active:opacity-70"
+          >
+            ← Back
           </Link>
-          <h1 className="text-white font-bold">アートモード</h1>
-          <Link href="/history" className="text-zinc-400 text-sm active:opacity-70">
-            履歴
+          <h1 className="serif-heading text-[#262626] text-lg">
+            Art Mode
+          </h1>
+          <Link
+            href="/history"
+            className="text-[#D73C3C] text-xs font-medium active:opacity-70"
+          >
+            History →
           </Link>
         </div>
       </header>
@@ -56,19 +63,18 @@ export default function ArtPage() {
       <div className="flex-1 min-h-0">
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <p className="text-zinc-500">読み込み中...</p>
+            <p className="text-[#8a847a]">Loading...</p>
           </div>
         ) : walks.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full px-4">
-            <p className="text-zinc-500 mb-4 text-center">
-              散歩記録がありません。<br />
-              散歩を記録するとアートが生成できます。
+            <p className="text-[#8a847a] mb-4 text-center">
+              No walk data yet
             </p>
             <Link
               href="/"
-              className="px-6 py-3 rounded-full bg-[#00FF88] text-black font-bold text-sm active:scale-95 transition-transform"
+              className="pill-btn bg-[#262626] text-white"
             >
-              散歩をはじめる
+              Start Walk
             </Link>
           </div>
         ) : (

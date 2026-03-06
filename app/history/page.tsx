@@ -58,23 +58,31 @@ export default function HistoryPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#0a0a0a]">
+    <div className="min-h-dvh bg-[#DBD6CD] grid-paper">
       {/* ヘッダー */}
-      <header className="sticky top-0 z-50 bg-[#0a0a0a]/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3">
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#c4bfb6] px-4 py-3">
         <div className="flex items-center justify-between">
-          <Link href="/" className="text-zinc-400 text-sm active:opacity-70">
-            ← 戻る
+          <Link
+            href="/"
+            className="text-[#8a847a] text-xs font-medium active:opacity-70"
+          >
+            ← Back
           </Link>
-          <h1 className="text-white font-bold">散歩履歴</h1>
-          <Link href="/art" className="text-[#00FF88] text-sm active:opacity-70">
-            アート
+          <h1 className="serif-heading text-[#262626] text-lg">
+            History
+          </h1>
+          <Link
+            href="/art"
+            className="text-[#D73C3C] text-xs font-medium active:opacity-70"
+          >
+            Art →
           </Link>
         </div>
       </header>
 
       {/* 詳細マップ */}
       {selectedWalk && (
-        <div className="relative h-[40vh] border-b border-zinc-800">
+        <div className="relative h-[40vh] border-b border-[#c4bfb6]">
           <MapView
             points={selectedWalk.points}
             showRoute={true}
@@ -87,7 +95,7 @@ export default function HistoryPage() {
           />
           <button
             onClick={() => setSelectedWalk(null)}
-            className="absolute top-3 right-3 z-[1000] bg-black/80 text-zinc-400 rounded-full w-8 h-8 flex items-center justify-center text-sm active:opacity-70"
+            className="absolute top-3 right-3 z-[1000] bg-white/90 text-[#8a847a] rounded-full w-8 h-8 flex items-center justify-center text-sm active:opacity-70 border border-[#c4bfb6]"
           >
             ✕
           </button>
@@ -97,15 +105,17 @@ export default function HistoryPage() {
       {/* 一覧 */}
       <div className="p-4 space-y-3">
         {loading ? (
-          <p className="text-center text-zinc-500 py-8">読み込み中...</p>
+          <p className="text-center text-[#8a847a] py-8">
+            Loading...
+          </p>
         ) : walks.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-zinc-500 mb-4">まだ散歩記録がありません</p>
+            <p className="text-[#8a847a] mb-4">No walk data yet</p>
             <Link
               href="/"
-              className="inline-block px-6 py-3 rounded-full bg-[#00FF88] text-black font-bold text-sm active:scale-95 transition-transform"
+              className="pill-btn bg-[#262626] text-white"
             >
-              散歩をはじめる
+              Start Walk
             </Link>
           </div>
         ) : (

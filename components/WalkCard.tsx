@@ -24,46 +24,48 @@ export default function WalkCard({ walk, onSelect, onDelete }: WalkCardProps) {
   return (
     <div
       onClick={() => onSelect(walk.id)}
-      className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 cursor-pointer active:scale-[0.98] transition-transform"
+      className="editorial-card cursor-pointer active:scale-[0.98] transition-transform"
     >
-      <div className="flex justify-between items-start mb-2">
-        <div>
-          <p className="text-sm text-zinc-400">{dateStr}</p>
-          <p className="text-xs text-zinc-500">{timeStr}</p>
+      <div className="p-4">
+        <div className="flex justify-between items-start mb-2">
+          <div>
+            <p className="text-xs text-[#8a847a]">{dateStr}</p>
+            <p className="text-[10px] text-[#c4bfb6]">{timeStr}</p>
+          </div>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(walk.id);
+            }}
+            className="text-[#c4bfb6] hover:text-[#D73C3C] text-xs px-2 py-1 rounded transition-colors tracking-wider uppercase"
+          >
+            Delete
+          </button>
         </div>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(walk.id);
-          }}
-          className="text-zinc-600 hover:text-red-400 text-sm px-2 py-1 rounded transition-colors"
-        >
-          削除
-        </button>
-      </div>
 
-      {walk.title && (
-        <p className="text-white text-sm mb-2">{walk.title}</p>
-      )}
+        {walk.title && (
+          <p className="text-[#262626] text-sm mb-2 font-medium">{walk.title}</p>
+        )}
 
-      <div className="flex gap-4">
-        <div>
-          <p className="text-xs text-zinc-500">距離</p>
-          <p className="text-base font-bold text-[#00FF88]">
-            {formatDistance(walk.distanceM)}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-zinc-500">時間</p>
-          <p className="text-base font-bold text-white">
-            {formatDuration(walk.durationSec)}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-zinc-500">ポイント</p>
-          <p className="text-base font-bold text-zinc-400">
-            {walk.pointCount}
-          </p>
+        <div className="flex gap-4 pt-2 border-t border-[#c4bfb6]/50">
+          <div>
+            <p className="text-[10px] text-[#8a847a] tracking-wider uppercase">Dist</p>
+            <p className="text-base font-bold text-[#D73C3C] serif-heading">
+              {formatDistance(walk.distanceM)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] text-[#8a847a] tracking-wider uppercase">Time</p>
+            <p className="text-base font-bold text-[#262626] serif-heading">
+              {formatDuration(walk.durationSec)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] text-[#8a847a] tracking-wider uppercase">Pts</p>
+            <p className="text-base font-bold text-[#262626] serif-heading">
+              {walk.pointCount}
+            </p>
+          </div>
         </div>
       </div>
     </div>
